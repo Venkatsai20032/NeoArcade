@@ -1,76 +1,51 @@
-# 🎮 NeoArcade: Real-Time Cyber Multiplayer Gaming Platform
+# 🎮 NEO-ARCADE 4-IN-1: Real-Time Wi-Fi Multiplayer Suite
 
-[![GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00f0ff?style=for-the-badge&logo=github)](https://venkatsai20032.github.io/NeoArcade/)
-[![Node.js](https://img.shields.io/badge/Node.js-22.x%20LTS-00ff88?style=for-the-badge&logo=node.js)](https://nodejs.org/)
+[![Play Live](https://img.shields.io/badge/▶%20PLAY%20LIVE-GitHub%20Pages-00ff88?style=for-the-badge&logo=github)](https://venkatsai20032.github.io/NeoArcade/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.x%20LTS-00f0ff?style=for-the-badge&logo=node.js)](https://nodejs.org/)
 [![Socket.io](https://img.shields.io/badge/Socket.io-v4.8-ff0055?style=for-the-badge&logo=socket.io)](https://socket.io/)
 [![SQLite](https://img.shields.io/badge/SQLite-Built--in%20Sync-ffb700?style=for-the-badge&logo=sqlite)](https://nodejs.org/api/sqlite.html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-9d00ff?style=for-the-badge)](LICENSE)
 
-An ultra-modern, esports-grade multiplayer cyber gaming platform designed for seamless **Same Wi-Fi LAN play** and instant **Serverless GitHub Pages static hosting**. Built with a sleek dark sci-fi aesthetic, touch-optimized responsive HUDs, procedural Web Audio sound design, dynamic particle animations, 3-round tournament rules with draw-replay mechanics, and local SQLite persistence.
+An interactive **4-in-1 esports multiplayer cyber gaming arcade** featuring an **interactive 3D welcome portal**, **Same Wi-Fi LAN multiplayer** with 1-tap QR mobile join, **Serverless P2P WebRTC** for live browser play, **5 visual themes**, procedural Web Audio sound design, and automated AI bots.
 
 ---
 
-## 🌐 Live Static Web Hosting
+## 🌐 Play Live Now
 
-Play instantly in your browser (no server or setup required):  
+Access the live app directly in your browser (PC, Android, iOS — no install needed):
+
 👉 **[https://venkatsai20032.github.io/NeoArcade/](https://venkatsai20032.github.io/NeoArcade/)**
 
+> **On the live site:** Play **Solo vs Cyber AI**, **Pass & Play (Local)**, or connect with friends anywhere over **Serverless P2P Online Room** (share the 4-letter room link or QR code).  
+> **On your local Wi-Fi:** Run `npm start` on your PC to enable full multi-device **Wi-Fi Party Mode** across phones and laptops with persistent SQLite leaderboards.
+
 ---
 
-## 🕹️ Game Library
+## ✨ Key Highlights
 
-### 1. ⚔️ NEO-TIC: Tactical Tic-Tac-Toe Arena (Active)
-- **3-Round Tournament Progression**: Players battle across a best-of-3 series to claim championship victory.
-- **⚡ Clash & Replay Engine**: Draws are treated as high-voltage energy clashes — triggering dramatic sound and visual FX, replaying the round immediately without penalty.
-- **📱 True Native Mobile Responsiveness**: Engineered from the ground up for mobile screens ($360\text{px}-480\text{px}$) and minimized desktop windows without ever requiring "Desktop site" mode. Player HUDs arrange side-by-side above a large, prominent square holographic board.
-- **🔇 Silent by Default**: Web Audio procedural sound design starts **muted by default** (`🔇`), with an instant audio toggle in the top bar.
+- **🌌 Interactive 3D Welcome Portal (`js/welcome3d.js`)**: Real-time 3D perspective starfield, hexagonal cyber warp tunnel, rotating wireframe polyhedra, pointer/touch parallax, interactive shockwaves, 3D tilting game preview cards, and warp-speed transition into the main arena.
+- **🎮 Wi-Fi Party Match Launcher**: Select any of the 4 games, choose player counts (`2P`, `3P`, `4P`, or `2v2 Teams`), assign seats between connected Wi-Fi phones/PCs and Cyber AI bots, and launch all screens synchronously.
+- **🎨 5 Switchable Cyber Themes**: `Cyber Neon`, `Matrix Terminal`, `Synthwave Sunset`, `Classic Arcade`, and `Crimson Stealth`.
+- **📱 Full Mobile & Desktop Responsiveness**: Touch-optimized controls (`touch-action`), adjustable theater/fullscreen windows, and responsive layouts from compact `360px` phones to wide desktops.
+- **🔇 Silent by Default**: Procedural Web Audio API synthesizer starts muted (`🔇`) with a 1-tap sound toggle in the top header.
 
-### 2. 🚀 Upcoming Games Roadmap
-| Game | Status | Description |
+---
+
+## 🕹️ All 4 Production-Ready Games
+
+| Game | Modes Supported | Highlights |
 |---|---|---|
-| **🎱 Cyber Carrom** | *In Development* | Physics-based digital carrom board with laser aim, striker momentum, and 2-to-4 player LAN play. |
-| **🐍 Snakes & Ladders: CyberGrid** | *Planned* | Futuristic board race featuring quantum teleporters (ladders) and glitch traps (snakes). |
-| **🎲 Ludo Royale** | *Planned* | 4-player cyber tactical conquest with real-time turn sync and custom power-ups. |
+| **⚔️ Neo-Tic Tac Toe** | 2P Wi-Fi LAN • P2P WebRTC • VS Cyber AI • Pass & Play | Best-of-3 tournament rounds, clash draw-replay FX, holographic taunts, minimax Cyber AI, SQLite rankings |
+| **🐍 CyberGrid: Snakes & Ladders** | 2P / 3P / 4P Wi-Fi Party • VS 1–3 Bots • Pass & Play | 10x10 glowing boustrophedon board, animated SVG quantum ladders & glitch snakes, exact-100 bounce-back, bonus roll on 6 |
+| **🎱 Cyber Carrom Board** | 2P (1v1) • 4P (2v2 Teams) Wi-Fi • VS Bot • Pass & Play | Fixed 60 FPS 2D elastic physics across 60Hz/120Hz screens, laser aiming reticle, baseline slider, Queen cover & foul penalties |
+| **🎲 Cyber Ludo Royale** | 2P / 3P / 4P Wi-Fi Party • VS 1–3 Bots • Pass & Play | 15x15 neon tactical board, safe star tiles, opponent capture bonuses, triple-6 rule, smart tactical AI bots |
 
 ---
 
-## ⚡ Combat Protocols ("On & Off the Server")
-
-NeoArcade features a **Dual-Mode Engine** allowing gameplay both with and without a running backend:
-
-| Protocol | Server Required? | Features |
-|---|---|---|
-| **📶 Wi-Fi LAN Multiplayer** | **YES** (`node server.js`) | Connect any phone, tablet, or PC on the same Wi-Fi network. Auto-detects local LAN IP and displays an in-game QR code for instant 1-tap mobile joins. SQLite persists match history and leaderboards. |
-| **🤖 Solo Cyber AI Combat** | **NO** (Static / Offline) | Tactical AI opponent equipped with 3-in-a-row detection, blocking algorithms, center/corner priority, and 3-round tournament rules. |
-| **👥 Pass & Play (Local Duel)** | **NO** (Static / Offline) | 2 players take turns on a single shared screen (phone, tablet, or laptop). |
-| **🌐 Serverless P2P WebRTC** | **NO** (Static / Offline) | Direct peer-to-peer multiplayer across the internet via PeerJS using a 4-digit room code — zero server cost. |
-
----
-
-## 📱 Mobile & Responsive Architecture
-
-The gaming arena automatically adapts across all display profiles:
-- **Small Mobile Phones (360px - 480px)**: Side-by-side player HUD strip (`grid-template-areas: "p1 p2" "board board"`), prominent 3x3 holographic board (`min(88vw, 360px)`), and compact thumb-friendly docks.
-- **Narrow Minimized Desktop / Split-Screen**: Fluid layout adjusts cleanly down to 500px width.
-- **Desktop (1024px+)**: Full 3-column arena stage layout with 3D cyber border accents.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: Vanilla HTML5, Modern CSS3 (`clamp()`, CSS Grid, Glassmorphism, CSS Custom Properties), JavaScript (ES2022+).
-- **Audio Engine**: Web Audio API (procedural synthesizers, laser strikes, gongs, alert chimes — zero audio asset loading).
-- **FX Engine**: Custom 2D HTML5 Canvas particle system (floating cyber dust, dynamic confetti bursts).
-- **Backend (LAN Mode)**: Node.js, Express, Socket.io 4.8.
-- **Database**: Native Node.js `node:sqlite` (`DatabaseSync` - zero external build dependencies).
-- **Networking**: `os.networkInterfaces()` LAN resolver + client-side SVG QR code generator.
-
----
-
-## 🚀 Quick Start (Local & LAN Play)
+## 🚀 Quick Start (Local & Same Wi-Fi Multi-Device Play)
 
 ### Prerequisites
-- Node.js 22 LTS or newer installed.
+- **Node.js 22 LTS** or newer installed.
 
 ### 1. Clone & Install
 ```bash
@@ -79,47 +54,62 @@ cd NeoArcade
 npm install
 ```
 
-### 2. Start the Arena Server
+### 2. Start the Server
 ```bash
 npm start
 ```
-The server will output:
+The terminal displays your local and same-Wi-Fi addresses:
 ```text
 ====================================================
-⚡ NEO-TIC ARENA RUNNING AT:
+🎮 NEO-ARCADE 4-IN-1 RUNNING AT:
    Local Machine:  http://localhost:3000
-   Same Wi-Fi LAN: http://192.168.1.xxx:3000
+   Same Wi-Fi LAN: http://192.168.x.x:3000
 ====================================================
 ```
 
-### 3. Connect Other Devices on the Same Wi-Fi
-- Open the **Same Wi-Fi LAN** URL on any phone or laptop on the same network.
-- Or simply scan the **QR Code** displayed directly inside the desktop lobby!
+### 3. Join from Mobile Phones on the Same Wi-Fi
+1. Open `http://localhost:3000` on your PC.
+2. Scan the **Wi-Fi QR Code** displayed in the lobby with your smartphone camera (or open `http://<your-lan-ip>:3000/?room=<CODE>`).
+3. Click **`🎮 WI-FI PARTY PLAY`**, pick a game & player mode, assign seats, and hit **`🚀 START THE GAME ON ALL WI-FI DEVICES ➔`**.
+
+> **Windows Firewall Note:** If mobile devices cannot reach port `3000` over Wi-Fi, run PowerShell as **Administrator** once:
+> ```powershell
+> netsh advfirewall firewall add rule name="NeoArcade" dir=in action=allow protocol=TCP localport=3000
+> ```
 
 ---
 
 ## 🐳 Docker Deployment
 
-Run with Docker Compose:
 ```bash
-docker compose up --build -d
+npm run docker:up
 ```
-Access at `http://localhost:3000`.
+Access at `http://localhost:3000`. Stop with `npm run docker:down`.
 
 ---
 
 ## 🧪 Automated Testing
 
-NeoArcade includes an automated test suite utilizing the native Node.js test runner (`node:test` & `node:assert`):
+Run the full native Node.js test suite (`node:test`):
 
 ```bash
 npm test
 ```
 
-### Test Coverage Highlights:
-- **Database & Persistence (`test/db.test.js`)**: Tests player registration, case-insensitivity, rating calculations (+25/-15), idempotency guards, achievement badge unlocks (`First Blood`, `Tactical Champion`, `Flawless Dominance`, `Clash Survivor`), and leaderboard ranking.
-- **REST API & Static Hosting (`test/api.test.js`)**: Tests `/api/network-info` LAN addresses, QR code generation, `/api/leaderboard`, `/api/recent-matches`, and static asset delivery.
-- **Real-Time Multiplayer Lifecycle (`test/sockets.test.js`)**: Tests real Socket.io connections, presence broadcasting, direct challenges, symbol negotiation, move turn validation, win combos, surrender handling, rematch synchronization, and exit/disconnect cleanup.
+### Test Suites (`31 tests` across `4 suites`):
+- **`test/api.test.js`**: `/api/network-info` LAN resolver & QR generation, `/api/leaderboard`, `/api/recent-matches`, and static asset delivery.
+- **`test/arcade.test.js`**: Root ↔ `public/` SHA-256 parity, Snakes & Ladders exact-100 bounce & roll queueing, Carrom 2v2 teams / foul guard / Queen cover, Ludo capture & move queuing, `Welcome3DPortal` lifecycle, and multi-client Wi-Fi Party Socket.io sync.
+- **`test/db.test.js`**: SQLite registration, rating updates, idempotent match recording, achievements, and leaderboards.
+- **`test/sockets.test.js`**: Real-time Tic-Tac-Toe challenge negotiation, symbol selection, turn validation, surrender, rematch, and room cleanup.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend**: HTML5, Modern CSS3 (`perspective`, CSS Grid, Glassmorphism, 5 Theme Tokens), ES2022+ JavaScript.
+- **3D & FX Engines**: Custom Canvas 3D projection (`welcome3d.js`) + 2D particle/confetti system (`particles.js`).
+- **Audio Engine**: Zero-asset procedural Web Audio synthesizer (`audio.js`).
+- **Backend & Real-Time**: Node.js, Express, Socket.io 4.8, PeerJS WebRTC fallback, native `node:sqlite`.
 
 ---
 
