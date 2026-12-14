@@ -73,6 +73,10 @@ class ParticleCanvas {
     }
   }
 
+  celebrateVictory() {
+    this.emitVictoryConfetti();
+  }
+
   animate() {
     requestAnimationFrame(() => this.animate());
     this.ctx.clearRect(0, 0, this.width, this.height);

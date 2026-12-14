@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>NEO-TIC: Tactical Multiplayer Arena</title>
-  <meta name="description" content="Cinematic real-time multiplayer Tic-Tac-Toe arena playable across same Wi-Fi network with 3-round tournament rules, clash replay, and SQLite persistence.">
+  <title>NEO-ARCADE 4-IN-1: Real-Time Wi-Fi Multiplayer</title>
+  <meta name="description" content="4-in-1 real-time Wi-Fi multiplayer cyber arcade: Neo-Tic Tac Toe, Snakes & Ladders, Cyber Carrom, and Cyber Ludo Royale.">
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,81 @@
   <script src="js/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';"></script>
 </head>
 <body>
+  <!-- INTERACTIVE 3D WELCOME PORTAL (First-Load Opening Experience) -->
+  <div id="welcome-3d-overlay" class="welcome-3d-overlay" role="dialog" aria-label="Neo-Arcade 4-in-1 3D Welcome">
+    <canvas id="welcome-3d-canvas"></canvas>
+    <div class="welcome-scanlines"></div>
+
+    <button id="btn-welcome-skip" class="welcome-skip-btn" type="button" title="Skip 3D Intro">
+      SKIP INTRO ✕
+    </button>
+
+    <div class="welcome-3d-stage" id="welcome-3d-stage">
+      <!-- Holographic 3D Gyroscope Core -->
+      <div class="welcome-gyro-wrapper">
+        <div class="gyro-ring gyro-ring-1"></div>
+        <div class="gyro-ring gyro-ring-2"></div>
+        <div class="gyro-ring gyro-ring-3"></div>
+        <div class="gyro-core" id="welcome-gyro-core">
+          <span class="gyro-core-icon" id="welcome-core-icon">🎮</span>
+        </div>
+      </div>
+
+      <div class="welcome-hero-badge">4-IN-1 WI-FI MULTIPLAYER SUITE</div>
+      <h1 class="welcome-hero-title">
+        NEO-ARCADE <span class="welcome-accent">4-IN-1</span>
+      </h1>
+      <p class="welcome-hero-sub" id="welcome-hero-sub">
+        Interactive 3D Arena • Move pointer or tap space to warp • Select a module or enter main hub
+      </p>
+
+      <!-- Room Invite Detection Pill (shown when ?room=XXXX is present) -->
+      <div id="welcome-room-pill" class="welcome-room-pill hidden">
+        <span class="pulse-dot"></span>
+        <span>WI-FI INVITE DETECTED • ROOM <strong id="welcome-room-code">----</strong></span>
+      </div>
+
+      <!-- 4 Interactive 3D Game Showcase Tiles -->
+      <div class="welcome-3d-cards" id="welcome-3d-cards">
+        <button type="button" class="w3d-card active" data-wgame="tictactoe" data-color="#00f0ff" data-icon="⚔️">
+          <div class="w3d-card-shine"></div>
+          <span class="w3d-icon">⚔️</span>
+          <span class="w3d-name">TIC-TAC-TOE</span>
+          <span class="w3d-meta">3-Round Esports</span>
+        </button>
+        <button type="button" class="w3d-card" data-wgame="snakes" data-color="#00ff88" data-icon="🐍">
+          <div class="w3d-card-shine"></div>
+          <span class="w3d-icon">🐍</span>
+          <span class="w3d-name">SNAKES &amp; LADDERS</span>
+          <span class="w3d-meta">2–4 Players Wi-Fi</span>
+        </button>
+        <button type="button" class="w3d-card" data-wgame="carrom" data-color="#ff0055" data-icon="🎱">
+          <div class="w3d-card-shine"></div>
+          <span class="w3d-icon">🎱</span>
+          <span class="w3d-name">CYBER CARROM</span>
+          <span class="w3d-meta">1v1 &amp; 2v2 Teams</span>
+        </button>
+        <button type="button" class="w3d-card" data-wgame="ludo" data-color="#ffb700" data-icon="🎲">
+          <div class="w3d-card-shine"></div>
+          <span class="w3d-icon">🎲</span>
+          <span class="w3d-name">LUDO ROYALE</span>
+          <span class="w3d-meta">2–4 Players Wi-Fi</span>
+        </button>
+      </div>
+
+      <!-- Enter Main Page CTA -->
+      <div class="welcome-cta-wrap">
+        <button id="btn-enter-main-page" class="welcome-enter-btn" type="button">
+          <span class="enter-btn-glow"></span>
+          <span class="enter-btn-text">🚀 ENTER MAIN ARENA ➔</span>
+        </button>
+        <div class="welcome-hint-row">
+          <span>Tap background for 3D shockwaves</span> • <span>Press ENTER to launch</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Ambient Particle Canvas -->
   <canvas id="fx-canvas"></canvas>
 
@@ -29,17 +104,34 @@
     <!-- Top Navigation Bar -->
     <header class="app-header">
       <div class="header-brand">
-        <div class="brand-glitch-icon">⚔️</div>
+        <div class="brand-glitch-icon">🎮</div>
         <div>
-          <h1 class="brand-title">NEO-TIC <span class="brand-sub">ARENA</span></h1>
-          <p class="brand-tagline">Real-Time Tactical Combat</p>
+          <h1 class="brand-title">NEO-ARCADE <span class="brand-sub">4-IN-1</span></h1>
+          <p class="brand-tagline">4-Game Real-Time Wi-Fi Suite</p>
         </div>
       </div>
 
       <div class="header-controls">
+        <div class="arcade-nav-controls">
+          <select id="header-game-select" class="cyber-select header-select" title="Switch Arcade Game">
+            <option value="tictactoe">⚔️ Neo-Tic Tac Toe</option>
+            <option value="snakes">🐍 Snakes & Ladders</option>
+            <option value="carrom">🎱 Cyber Carrom</option>
+            <option value="ludo">🎲 Cyber Ludo Royale</option>
+          </select>
+          <select id="theme-selector" class="cyber-select header-select" title="Switch Visual Theme"></select>
+        </div>
+        <div id="hud-ping-meter" class="ping-meter" title="Real-Time Network Latency">
+          <span class="ping-dot green" id="hud-ping-dot"></span>
+          <span id="hud-ping-val">-- ms</span>
+          <span class="ping-proto" id="hud-ping-proto">LAN</span>
+        </div>
         <button id="wifi-info-btn" class="cyber-btn sm neon-blue" title="Show Wi-Fi LAN Connection Info">
           <span class="pulse-dot"></span>
           <span class="btn-text">📶 Wi-Fi Connect</span>
+        </button>
+        <button id="btn-replay-welcome" class="cyber-btn icon-btn sm" title="Replay 3D Welcome Intro">
+          ✨
         </button>
         <button id="sound-toggle-btn" class="cyber-btn icon-btn sm" title="Sound Muted by Default (Click to toggle)">
           🔇
@@ -58,9 +150,22 @@
       <section id="screen-register" class="view-screen active">
         <div class="cyber-panel register-panel">
           <div class="panel-header">
-            <div class="cyber-badge">SYSTEM ACCESS</div>
+            <div class="cyber-badge">4-IN-1 CYBER ARCADE</div>
             <h2>WARRIOR REGISTRATION</h2>
-            <p>Connect and challenge players on your Wi-Fi network</p>
+            <p>Connect and play Tic-Tac-Toe, Snakes, Carrom &amp; Ludo on Wi-Fi</p>
+          </div>
+
+          <!-- Invitee Room Detection Alert Banner -->
+          <div id="register-invite-banner" class="register-invite-banner hidden">
+            <div class="invite-banner-content">
+              <span class="invite-banner-icon">⚔️</span>
+              <div class="invite-banner-text">
+                <div class="invite-banner-title">DUEL INVITATION DETECTED</div>
+                <div class="invite-banner-sub">
+                  Joining Arena Room <strong id="register-invite-room-code" class="neon-cyan">----</strong> • Choose your callsign to enter match!
+                </div>
+              </div>
+            </div>
           </div>
 
           <form id="register-form" class="register-form" onsubmit="return false;">
@@ -153,6 +258,52 @@
               <div class="stat-val text-gold" id="lobby-stat-rate">0%</div>
               <div class="stat-lbl">WIN RATE</div>
             </div>
+          </div>
+        </div>
+
+        <!-- MULTI-GAME ARCADE SHOWCASE HUB -->
+        <div class="arcade-hub-bar cyber-panel">
+          <div class="panel-header-row">
+            <div class="flex-row">
+              <span class="arcade-badge-icon">🎮</span>
+              <h3>CYBER ARCADE: AUTONOMOUS GAME SUITE</h3>
+            </div>
+            <span class="cyber-badge-sm">4 FULL ESPORTS GAMES</span>
+          </div>
+          <div class="arcade-games-grid">
+            <div class="arcade-card active-card" data-launch-game="tictactoe">
+              <div class="ac-icon">⚔️</div>
+              <div class="ac-body">
+                <div class="ac-title">NEO-TIC TAC TOE</div>
+                <div class="ac-desc">3-Round tactical tournament with minimax Cyber AI, LAN Wi-Fi & P2P WebRTC.</div>
+              </div>
+              <button class="cyber-btn sm neon-primary ac-btn">ENTER ARENA</button>
+            </div>
+            <div class="arcade-card" data-launch-game="snakes">
+              <div class="ac-icon">🐍</div>
+              <div class="ac-body">
+                <div class="ac-title">CYBERGRID SNAKES</div>
+                <div class="ac-desc">100-cell grid with quantum teleporters, glitch traps, 3D dice & 1-3 bots.</div>
+              </div>
+              <button class="cyber-btn sm neon-cyan ac-btn">LAUNCH GAME</button>
+            </div>
+            <div class="arcade-card" data-launch-game="carrom">
+              <div class="ac-icon">🎱</div>
+              <div class="ac-body">
+                <div class="ac-title">CYBER CARROM</div>
+                <div class="ac-desc">Esports 2D physics arena with laser aiming reticle, Queen cover & bot opponent.</div>
+              </div>
+              <button class="cyber-btn sm neon-magenta ac-btn">LAUNCH GAME</button>
+            </div>
+            <div class="arcade-card" data-launch-game="ludo">
+              <div class="ac-icon">🎲</div>
+              <div class="ac-body">
+                <div class="ac-title">CYBER LUDO ROYALE</div>
+                <div class="ac-desc">4-Player neon tactical board with safe star tiles, token collisions & autonomous AI.</div>
+              </div>
+              <button class="cyber-btn sm neon-green ac-btn">LAUNCH GAME</button>
+            </div>
+          </div>
         </div>
 
         <!-- Combat Modes Quick Bar (Online LAN, Offline AI, Local Duel, and P2P) -->
@@ -188,6 +339,55 @@
                 <button id="btn-refresh-lobby" class="cyber-btn sm" title="Re-scan Wi-Fi for opponents">🔄 Re-scan</button>
                 <span class="player-count-badge" id="online-count">1 ONLINE</span>
               </div>
+            </div>
+
+            <!-- Active Arena Room Card & Instant Invite Bar -->
+            <div class="lobby-room-card" id="lobby-room-card">
+              <div class="room-card-main">
+                <div class="room-card-badge-col">
+                  <span class="room-card-label">ARENA ROOM</span>
+                  <div class="room-card-code-row">
+                    <span class="room-card-code" id="lobby-card-room-code">----</span>
+                    <span class="room-card-role-tag host" id="lobby-card-role-tag">HOST</span>
+                  </div>
+                </div>
+                <div class="room-card-status-col">
+                  <div class="room-card-status" id="lobby-card-status">
+                    <span class="pulse-dot"></span>
+                    <span id="lobby-card-status-text">Room active • Ready for challengers</span>
+                  </div>
+                  <div class="room-card-invite-preview" id="lobby-card-invite-url">Generating invite link...</div>
+                </div>
+              </div>
+              <div class="room-card-actions">
+                <button id="btn-open-party-launcher" class="cyber-btn sm neon-green glow-pulse" title="Launch Wi-Fi Multiplayer Match (Snakes & Ladders, Carrom, Ludo, Tic Tac Toe)">
+                  🎮 WI-FI PARTY PLAY
+                </button>
+                <button id="btn-card-copy-invite" class="cyber-btn sm neon-cyan" title="Copy direct invite link">
+                  📋 Copy Invite Link
+                </button>
+                <button id="btn-card-p2p-modal" class="cyber-btn sm neon-magenta" title="Open P2P WebRTC Room settings">
+                  🌐 P2P Room
+                </button>
+                <button id="btn-card-change-room" class="cyber-btn sm" title="Join another room code">
+                  🔑 Join Code
+                </button>
+                <button id="btn-card-instant-duel" class="cyber-btn sm neon-green hidden" title="Challenge connected opponent">
+                  ⚔️ DUEL OPPONENT
+                </button>
+              </div>
+            </div>
+
+            <!-- Wi-Fi Multi-Game Hub Banner -->
+            <div class="arcade-party-lobby-card">
+              <div class="party-lobby-info">
+                <span class="party-lobby-badge">WI-FI PARTY MULTIPLAYER</span>
+                <h3 class="party-lobby-title">🎮 MULTI-DEVICE WI-FI ARCADE</h3>
+                <p class="party-lobby-desc">Connect phones & PCs on same Wi-Fi. Choose <strong>Snakes &amp; Ladders</strong> (2-4P), <strong>Cyber Carrom</strong> (1v1 / 2v2 Teams), <strong>Ludo Royale</strong> (2-4P), or <strong>Tic-Tac-Toe</strong> and play together!</p>
+              </div>
+              <button id="btn-banner-party-launcher" class="cyber-btn md neon-green glow-pulse">
+                🚀 START WI-FI PARTY GAME ➔
+              </button>
             </div>
 
             <!-- Quick Match / Instant Connect Banner -->
@@ -298,6 +498,7 @@
         <div class="arena-stage-layout">
           <!-- LEFT COLUMN: PLAYER 1 HUD -->
           <aside class="player-hud-card p1-card" id="hud-p1">
+            <div id="hud-p1-bubble" class="hologram-speech-bubble hidden"></div>
             <div class="hud-turn-glow"></div>
             <div class="hud-top">
               <div class="hud-avatar-box">
@@ -322,6 +523,10 @@
 
           <!-- CENTER COLUMN: 3X3 HOLOGRAPHIC BOARD -->
           <div class="arena-center-board">
+            <div id="arena-move-tracker" class="arena-move-tracker">
+              <span class="tracker-label">COMBAT LOG:</span>
+              <span id="move-tracker-text">Round active • Awaiting strike</span>
+            </div>
             <div class="board-frame-container">
               <div class="board-corner top-left"></div>
               <div class="board-corner top-right"></div>
@@ -350,6 +555,7 @@
 
           <!-- RIGHT COLUMN: PLAYER 2 HUD -->
           <aside class="player-hud-card p2-card" id="hud-p2">
+            <div id="hud-p2-bubble" class="hologram-speech-bubble hidden"></div>
             <div class="hud-turn-glow"></div>
             <div class="hud-top">
               <div class="hud-avatar-box">
@@ -405,12 +611,183 @@
               </div>
             </div>
 
+            <!-- Tactical Cyber Taunts Dock -->
+            <div class="cyber-taunts-dock" id="arena-taunts-dock">
+              <span class="taunts-label">TAUNTS:</span>
+              <button type="button" class="taunt-btn" data-taunt="⚡ GG WP!">⚡ GG!</button>
+              <button type="button" class="taunt-btn" data-taunt="🎯 Nice Move!">🎯 Nice Move!</button>
+              <button type="button" class="taunt-btn" data-taunt="💥 Energy Clash!">💥 Clash!</button>
+              <button type="button" class="taunt-btn" data-taunt="🛡️ Solid Block!">🛡️ Block!</button>
+              <button type="button" class="taunt-btn" data-taunt="💀 Checkmate!">💀 Checkmate!</button>
+              <button type="button" class="taunt-btn" data-taunt="🔄 Rematch Ready!">🔄 Rematch?</button>
+            </div>
+
             <div class="dock-actions">
               <button id="btn-surrender" class="cyber-btn sm danger-btn">Surrender</button>
               <button id="btn-leave-arena" class="cyber-btn sm">Leave Arena</button>
             </div>
           </div>
         </footer>
+      </section>
+
+      <!-- SCREEN 4: CYBERGRID SNAKES & LADDERS -->
+      <section id="screen-snakes" class="view-screen">
+        <div class="arcade-game-header cyber-panel">
+          <div class="agh-left">
+            <button class="cyber-btn sm" onclick="window.arcadeHub.leaveToLobby()">◀ LOBBY</button>
+            <div class="agh-title-box">
+              <h2>🐍 CYBERGRID: SNAKES & LADDERS</h2>
+              <span class="agh-sub">Quantum Teleporters & Glitch Traps • 100-Sector Grid</span>
+            </div>
+          </div>
+          <div class="agh-controls">
+            <button class="cyber-btn sm neon-green btn-trigger-party-launcher" data-game="snakes" title="Play with friends over Wi-Fi">📶 WI-FI PARTY</button>
+            <select id="snakes-mode-select" class="cyber-select sm">
+              <option value="vs1">VS 1 CYBER BOT</option>
+              <option value="vs3">VS 3 CYBER BOTS</option>
+              <option value="pass2">PASS & PLAY (2P)</option>
+              <option value="pass4">PASS & PLAY (4P)</option>
+            </select>
+            <button id="btn-snakes-reset" class="cyber-btn sm neon-blue">🔄 RESET</button>
+            <button class="cyber-btn sm icon-btn btn-arcade-fullscreen" title="Toggle Fullscreen / Maximize Board">⛶</button>
+          </div>
+        </div>
+
+        <div class="arcade-game-layout">
+          <div class="arcade-main-board">
+            <div id="snakes-board-container" class="snakes-container">
+              <div id="snakes-grid" class="snakes-grid"></div>
+              <svg id="snakes-svg-overlay" class="snakes-svg"></svg>
+            </div>
+          </div>
+
+          <aside class="arcade-side-dock cyber-panel">
+            <div class="dock-turn-banner">
+              <div id="snakes-status-headline" class="dock-turn-headline">OPERATOR'S TURN</div>
+              <div id="snakes-status-sub" class="dock-turn-sub">Roll the quantum dice to warp forward</div>
+            </div>
+
+            <div class="dice-roll-zone">
+              <div id="snakes-dice-cube" class="dice-cube" title="Click to Roll">
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+              </div>
+              <button id="btn-snakes-roll" class="cyber-btn lg neon-primary">🎲 ROLL QUANTUM DICE</button>
+            </div>
+
+            <div id="snakes-players-hud" class="snakes-players-list"></div>
+            <button id="btn-snakes-leave" class="cyber-btn sm w-full">LEAVE ARENA</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: CYBER CARROM BOARD -->
+      <section id="screen-carrom" class="view-screen">
+        <div class="arcade-game-header cyber-panel">
+          <div class="agh-left">
+            <button class="cyber-btn sm" onclick="window.arcadeHub.leaveToLobby()">◀ LOBBY</button>
+            <div class="agh-title-box">
+              <h2>🎱 CYBER CARROM ARENA</h2>
+              <span class="agh-sub">Esports 2D Physics Arena • Laser Aiming & Queen Cover</span>
+            </div>
+          </div>
+          <div class="agh-controls">
+            <button class="cyber-btn sm neon-green btn-trigger-party-launcher" data-game="carrom" title="Play with friends over Wi-Fi">📶 WI-FI PARTY</button>
+            <select id="carrom-mode-select" class="cyber-select sm">
+              <option value="vs_ai">VS CYBER BOT</option>
+              <option value="pass_play">PASS & PLAY (2P)</option>
+            </select>
+            <button id="btn-carrom-reset" class="cyber-btn sm neon-blue">🔄 RESET</button>
+            <button class="cyber-btn sm icon-btn btn-arcade-fullscreen" title="Toggle Fullscreen / Maximize Board">⛶</button>
+          </div>
+        </div>
+
+        <div class="arcade-game-layout carrom-layout">
+          <div class="arcade-main-board carrom-board-wrapper">
+            <canvas id="carrom-canvas" width="540" height="540"></canvas>
+          </div>
+
+          <aside class="arcade-side-dock cyber-panel">
+            <div class="dock-turn-banner">
+              <div id="carrom-turn-status" class="dock-turn-headline">YOUR TURN</div>
+              <div id="carrom-turn-sub" class="dock-turn-sub">Slide striker on baseline, drag & release to fire</div>
+            </div>
+
+            <div class="carrom-scores-box">
+              <div class="c-score-card">
+                <span class="c-label">OPERATOR (WHITE)</span>
+                <span id="carrom-p1-score" class="c-val text-cyan">0</span>
+              </div>
+              <div class="c-score-card">
+                <span class="c-label">OPPONENT (BLACK)</span>
+                <span id="carrom-p2-score" class="c-val text-pink">0</span>
+              </div>
+            </div>
+
+            <div class="striker-position-control">
+              <label for="carrom-striker-slider">STRIKER BASELINE POSITION</label>
+              <input type="range" id="carrom-striker-slider" min="0" max="100" value="50" class="cyber-range" />
+            </div>
+
+            <div class="carrom-instructions">
+              <p>🎯 <b>Drag</b> away from striker to adjust laser angle & strike impulse.</p>
+              <p>👑 <b>Queen (Red)</b> gives 3 bonus points if covered by another coin on next shot.</p>
+              <p>⚠️ Pockets without touching coins count as scratch foul.</p>
+            </div>
+
+            <button id="btn-carrom-leave" class="cyber-btn sm w-full">LEAVE ARENA</button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: CYBER LUDO ROYALE -->
+      <section id="screen-ludo" class="view-screen">
+        <div class="arcade-game-header cyber-panel">
+          <div class="agh-left">
+            <button class="cyber-btn sm" onclick="window.arcadeHub.leaveToLobby()">◀ LOBBY</button>
+            <div class="agh-title-box">
+              <h2>🎲 CYBER LUDO ROYALE</h2>
+              <span class="agh-sub">15x15 Autonomous Conquest • 4 Base Yards & Safe Stars</span>
+            </div>
+          </div>
+          <div class="agh-controls">
+            <button class="cyber-btn sm neon-green btn-trigger-party-launcher" data-game="ludo" title="Play with friends over Wi-Fi">📶 WI-FI PARTY</button>
+            <select id="ludo-mode-select" class="cyber-select sm">
+              <option value="vs3">VS 3 CYBER BOTS</option>
+              <option value="vs1">VS 1 CYBER BOT (HEAD TO HEAD)</option>
+              <option value="pass4">PASS & PLAY (4P)</option>
+              <option value="pass2">PASS & PLAY (2P)</option>
+            </select>
+            <button id="btn-ludo-reset" class="cyber-btn sm neon-blue">🔄 RESET</button>
+            <button class="cyber-btn sm icon-btn btn-arcade-fullscreen" title="Toggle Fullscreen / Maximize Board">⛶</button>
+          </div>
+        </div>
+
+        <div class="arcade-game-layout">
+          <div class="arcade-main-board">
+            <div id="ludo-board-container" class="ludo-container"></div>
+          </div>
+
+          <aside class="arcade-side-dock cyber-panel">
+            <div class="dock-turn-banner">
+              <div id="ludo-status-headline" class="dock-turn-headline">RED'S TURN</div>
+              <div id="ludo-status-sub" class="dock-turn-sub">Roll 6 to mobilize tokens from base yard</div>
+            </div>
+
+            <div class="dice-roll-zone">
+              <div id="ludo-dice-cube" class="dice-cube" title="Click to Roll">
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+                <span class="dice-dot"></span><span class="dice-dot"></span><span class="dice-dot"></span>
+              </div>
+              <button id="btn-ludo-roll" class="cyber-btn lg neon-primary">🎲 ROLL QUANTUM DICE</button>
+            </div>
+
+            <div id="ludo-players-hud" class="ludo-players-hud"></div>
+            <button id="btn-ludo-leave" class="cyber-btn sm w-full">LEAVE ARENA</button>
+          </aside>
+        </div>
       </section>
     </main>
 
@@ -566,6 +943,40 @@
           <button id="btn-modal-open-wifi" class="cyber-btn neon-cyan sm" title="Open Link in New Tab">↗</button>
         </div>
 
+        <!-- Real-Time LAN Reachability & Latency Diagnostic Tool -->
+        <div class="wifi-diag-bar">
+          <button id="btn-test-lan-ping" class="cyber-btn sm neon-green" type="button">
+            ⚡ Test LAN Reachability
+          </button>
+          <span id="wifi-diag-result" class="wifi-diag-result">Ready to test connection</span>
+        </div>
+
+        <!-- Manual IP / Hotspot Override -->
+        <div class="manual-ip-row">
+          <label class="adapter-label" for="input-manual-ip">CUSTOM IP:</label>
+          <div class="manual-ip-input-wrap">
+            <input type="text" id="input-manual-ip" placeholder="e.g. 192.168.29.148" />
+            <button id="btn-apply-manual-ip" class="cyber-btn sm neon-cyan" type="button">Apply</button>
+            <button id="btn-reset-manual-ip" class="cyber-btn sm" type="button" title="Auto-detect">Auto</button>
+          </div>
+        </div>
+
+        <!-- Windows Firewall Troubleshooting Box -->
+        <div class="firewall-help-box" id="firewall-help-box">
+          <div class="firewall-help-header">
+            <span>🛡️ Mobile shows "Can't reach site"?</span>
+            <button id="btn-copy-firewall-cmd" class="cyber-btn sm neon-gold" type="button">Copy Fix Command</button>
+          </div>
+          <p class="firewall-help-desc">Windows Defender Firewall may block mobile access to port 3000 on Wi-Fi. Run in PowerShell (Admin):</p>
+          <code class="firewall-code" id="firewall-code-text">netsh advfirewall firewall add rule name="NeoArcade" dir=in action=allow protocol=TCP localport=3000</code>
+        </div>
+
+        <div style="margin: 10px 0;">
+          <button id="btn-wifi-switch-p2p" class="cyber-btn sm neon-magenta w-full" type="button">
+            🌐 Wi-Fi router blocks device connections? Switch to P2P Online Room
+          </button>
+        </div>
+
         <!-- GitHub Pages / Serverless Notice -->
         <div id="wifi-github-pages-banner" class="github-pages-notice hidden">
           <div style="font-size:12px;color:var(--neon-green);margin-bottom:4px;font-weight:700;">
@@ -595,19 +1006,46 @@
         <p class="modal-intro">Connect directly with a friend anywhere in the world over WebRTC (No backend server required):</p>
         
         <div style="display:flex;flex-direction:column;gap:16px;margin:16px 0;">
-          <div style="background:rgba(0,0,0,0.35);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border-glow);text-align:center;">
-            <div style="font-size:11px;color:#94a3b8;letter-spacing:1px;">YOUR ROOM CODE</div>
-            <div id="p2p-my-code-display" style="font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--neon-cyan);margin:6px 0;letter-spacing:3px;">INITIALIZING...</div>
-            <button id="btn-copy-p2p-link" class="cyber-btn sm neon-green w-full">📋 Copy Invite Link</button>
+          <div class="p2p-modal-room-box" style="background:rgba(0,0,0,0.45);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--border-glow);text-align:center;">
+            <div style="font-size:11px;color:#94a3b8;letter-spacing:1px;font-family:var(--font-hud);font-weight:700;">YOUR ROOM CODE</div>
+            <div id="p2p-my-code-display" style="font-family:var(--font-display);font-size:28px;font-weight:900;color:var(--neon-cyan);margin:8px 0;letter-spacing:4px;text-shadow:0 0 12px rgba(0,240,255,0.6);">INITIALIZING...</div>
+            
+            <div id="p2p-status-pill" class="p2p-status-pill" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8;margin-bottom:12px;padding:4px 10px;background:rgba(255,255,255,0.05);border-radius:12px;">
+              <span class="pulse-dot"></span>
+              <span id="p2p-status-text">HOST READY • WAITING FOR GUEST</span>
+            </div>
+
+            <!-- Connected Opponent Highlight Card -->
+            <div id="p2p-connected-card" class="p2p-connected-box hidden" style="margin-bottom:12px;padding:10px;background:rgba(0,255,157,0.1);border:1px solid var(--neon-green);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span id="p2p-opp-avatar" style="font-size:22px;">🥷</span>
+                <div style="text-align:left;">
+                  <div id="p2p-opp-name" style="font-size:13px;font-weight:700;color:#fff;">Warrior</div>
+                  <div style="font-size:10px;color:var(--neon-green);">CONNECTED & READY</div>
+                </div>
+              </div>
+              <button id="btn-p2p-modal-play" class="cyber-btn sm neon-green animate-pulse">⚔️ START DUEL</button>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              <button id="btn-copy-p2p-link" class="cyber-btn sm neon-green flex-1">📋 Copy Invite Link</button>
+              <button id="btn-share-p2p-link" class="cyber-btn sm neon-cyan icon-btn" title="Share via device share sheet">🔗</button>
+            </div>
+            <div id="p2p-link-url-display" style="font-size:10px;color:#64748b;margin-top:6px;word-break:break-all;font-family:monospace;"></div>
           </div>
 
           <div style="text-align:center;color:#64748b;font-family:var(--font-hud);font-size:12px;font-weight:700;">— OR JOIN A FRIEND'S CODE —</div>
 
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="p2p-input-code" placeholder="Enter 4-letter Code" maxlength="12" style="flex:1;background:rgba(0,0,0,0.4);border:1px solid var(--border-dim);border-radius:var(--radius-sm);color:#fff;padding:8px 12px;font-family:var(--font-display);font-size:14px;text-transform:uppercase;" />
-            <button id="btn-connect-p2p" class="cyber-btn sm neon-primary">⚡ Connect</button>
+          <div>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="p2p-input-code" placeholder="ENTER 4-LETTER CODE" maxlength="12" style="flex:1;background:rgba(0,0,0,0.4);border:1px solid var(--border-dim);border-radius:var(--radius-sm);color:#fff;padding:8px 12px;font-family:var(--font-display);font-size:14px;text-transform:uppercase;letter-spacing:2px;text-align:center;" />
+              <button id="btn-connect-p2p" class="cyber-btn sm neon-primary">⚡ Connect</button>
+            </div>
+            <div id="p2p-connect-feedback" style="font-size:11px;margin-top:6px;min-height:16px;text-align:center;"></div>
           </div>
         </div>
+      </div>
+    </div>
     <!-- JOIN BY ROOM CODE MODAL -->
     <div id="modal-join-room" class="cinematic-modal-overlay hidden">
       <div class="cyber-panel wifi-modal-panel" style="max-width:380px;">
@@ -623,6 +1061,87 @@
       </div>
     </div>
 
+    <!-- WI-FI PARTY PLAY MULTI-GAME LAUNCHER MODAL -->
+    <div id="modal-arcade-launcher" class="cinematic-modal-overlay hidden">
+      <div class="cyber-panel party-modal-panel">
+        <div class="panel-header-row">
+          <div class="party-modal-title-wrap">
+            <span class="party-modal-badge">WI-FI MULTIPLAYER</span>
+            <h3>🎮 WI-FI PARTY MATCH LAUNCHER</h3>
+          </div>
+          <button id="btn-close-party-launcher" class="close-x-btn">✕</button>
+        </div>
+
+        <p class="modal-intro">
+          Select any arcade game, choose players or teams, assign connected Wi-Fi devices or Cyber AI bots, and start synchronously across all screens!
+        </p>
+
+        <!-- Step 1: Select Game -->
+        <div class="party-section">
+          <div class="party-section-label">1. SELECT GAME</div>
+          <div class="party-game-grid" id="party-game-tabs">
+            <button type="button" class="party-game-card active" data-game="snakes">
+              <span class="party-game-icon">🐍</span>
+              <div class="party-game-info">
+                <strong>Snakes &amp; Ladders</strong>
+                <span>2, 3 or 4 Players</span>
+              </div>
+            </button>
+            <button type="button" class="party-game-card" data-game="carrom">
+              <span class="party-game-icon">🎱</span>
+              <div class="party-game-info">
+                <strong>Cyber Carrom</strong>
+                <span>1v1 Duel or 2v2 Teams</span>
+              </div>
+            </button>
+            <button type="button" class="party-game-card" data-game="ludo">
+              <span class="party-game-icon">🎲</span>
+              <div class="party-game-info">
+                <strong>Cyber Ludo Royale</strong>
+                <span>2, 3 or 4 Players</span>
+              </div>
+            </button>
+            <button type="button" class="party-game-card" data-game="tictactoe">
+              <span class="party-game-icon">⚔️</span>
+              <div class="party-game-info">
+                <strong>Neo-Tic Tac Toe</strong>
+                <span>2-Player Esports</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Select Mode & Player Count -->
+        <div class="party-section">
+          <div class="party-section-label">2. SELECT MODE &amp; PLAYER COUNT</div>
+          <div class="party-modes-wrap" id="party-mode-buttons">
+            <!-- Dynamically populated buttons -->
+          </div>
+        </div>
+
+        <!-- Step 3: Assign Seats -->
+        <div class="party-section">
+          <div class="party-section-header">
+            <span class="party-section-label">3. ASSIGN SEATS (CONNECTED WI-FI USERS / CYBER BOTS)</span>
+            <span class="party-seats-note" id="party-seats-note">Seats auto-assigned to room players</span>
+          </div>
+          <div class="party-seats-grid" id="party-seats-grid">
+            <!-- Dynamic seats rendering -->
+          </div>
+        </div>
+
+        <!-- Step 4: Big Start Button -->
+        <div class="party-launch-footer">
+          <button id="btn-launch-wifi-match" class="cyber-btn lg neon-green w-full glow-pulse" type="button">
+            🚀 START THE GAME ON ALL WI-FI DEVICES ➔
+          </button>
+          <div class="party-launch-subtext">
+            All connected phones and PCs in Room [ <span id="party-modal-room-code">----</span> ] will automatically transition into the game.
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Real-Time Notification Toasts -->
@@ -630,7 +1149,12 @@
 
   <!-- Scripts -->
   <script src="js/audio.js"></script>
+  <script src="js/welcome3d.js"></script>
   <script src="js/particles.js"></script>
+  <script src="js/games/snakes.js"></script>
+  <script src="js/games/carrom.js"></script>
+  <script src="js/games/ludo.js"></script>
+  <script src="js/arcade.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

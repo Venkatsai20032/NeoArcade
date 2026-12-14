@@ -19,33 +19,80 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 
 // Helper: Get local Wi-Fi / LAN IP addresses with intelligent physical adapter prioritization
-function getNetworkInterfacesList() {
+function getNetworkInterfacesList(preferredIp = null) {
   const interfaces = os.networkInterfaces();
   const candidates = [];
   const virtualKeywords = ['vethernet', 'virtual', 'vbox', 'vmware', 'wsl', 'tailscale', 'docker', 'loopback', 'pseudo', 'zerotier', 'bluetooth', 'tunnel'];
+
+  // Sanitize preferredIp
+  if (preferredIp === 'localhost' || preferredIp === '127.0.0.1' || preferredIp === '::1') {
+    preferredIp = null;
+  }
 
   for (const [name, ifaceList] of Object.entries(interfaces)) {
     const lowerName = name.toLowerCase();
     const isVirtual = virtualKeywords.some(k => lowerName.includes(k));
 
     for (const iface of ifaceList) {
-      if (iface.family === 'IPv4' && !iface.internal) {
+      const isIpv4 = iface.family === 'IPv4' || iface.family === 4;
+      if (isIpv4 && !iface.internal) {
         if (iface.address.startsWith('169.254.')) continue;
 
         let priority = 10;
-        if (lowerName.includes('wi-fi') || lowerName.includes('wifi') || lowerName.includes('wlan') || lowerName.includes('wireless')) {
+        const isWifi = lowerName.includes('wi-fi') || lowerName.includes('wifi') || lowerName.includes('wlan') || lowerName.includes('wireless');
+        const isEthernet = lowerName.includes('ethernet') || lowerName.includes('eth') || lowerName.includes('lan') || lowerName.includes('en');
+        const isHotspot = lowerName.includes('hotspot') || lowerName.includes('cellular') || lowerName.includes('mobile');
+
+        if (preferredIp && iface.address === preferredIp) {
+          priority = 0;
+        } else if (isWifi) {
           priority = 1;
-        } else if (lowerName.includes('ethernet') || lowerName.includes('eth') || lowerName.includes('lan') || lowerName.includes('en')) {
+        } else if (isEthernet) {
           priority = 2;
+        } else if (isHotspot) {
+          priority = 3;
+        }
+
+        // Private network bonus (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+        const isPrivate = iface.address.startsWith('192.168.') ||
+                          iface.address.startsWith('10.') ||
+                          /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(iface.address);
+        if (!isPrivate) {
+          priority += 8;
         }
 
         if (isVirtual) priority += 50;
 
+        let typeLabel = 'LAN';
+        if (isWifi) typeLabel = 'Wi-Fi';
+        else if (isEthernet) typeLabel = 'Ethernet';
+        else if (isHotspot) typeLabel = 'Hotspot';
+
         candidates.push({
           name,
           address: iface.address,
-          priority
+          priority,
+          typeLabel,
+          isWifi
         });
+      }
+    }
+  }
+
+  // Fallback: If strict filter found nothing, accept any non-internal IPv4 adapter
+  if (candidates.length === 0) {
+    for (const [name, ifaceList] of Object.entries(interfaces)) {
+      for (const iface of ifaceList) {
+        const isIpv4 = iface.family === 'IPv4' || iface.family === 4;
+        if (isIpv4 && !iface.internal && iface.address !== '127.0.0.1') {
+          candidates.push({
+            name,
+            address: iface.address,
+            priority: 25,
+            typeLabel: 'LAN',
+            isWifi: name.toLowerCase().includes('wi-fi') || name.toLowerCase().includes('wifi')
+          });
+        }
       }
     }
   }
@@ -54,27 +101,62 @@ function getNetworkInterfacesList() {
   return candidates;
 }
 
-function getBestLocalIp() {
-  const list = getNetworkInterfacesList();
+function getBestLocalIp(reqHost = null) {
+  let preferredIp = null;
+  if (reqHost) {
+    const rawHost = String(reqHost).split(':')[0].trim();
+    if (rawHost && rawHost !== 'localhost' && rawHost !== '127.0.0.1' && rawHost !== '::1') {
+      preferredIp = rawHost;
+    }
+  }
+  const list = getNetworkInterfacesList(preferredIp);
   if (list.length > 0) {
     return list[0].address;
   }
   return 'localhost';
 }
 
+// REST API for ping & latency testing
+app.get('/api/ping', (req, res) => {
+  res.json({
+    status: 'ok',
+    serverTime: Date.now(),
+    clientIp: req.socket.remoteAddress
+  });
+});
+
 // REST API for network info & QR code
 app.get('/api/network-info', async (req, res) => {
   try {
-    const list = getNetworkInterfacesList();
+    const requestedIp = req.query.ip ? String(req.query.ip).trim() : null;
+    const roomParam = req.query.room ? String(req.query.room).trim().toUpperCase() : null;
+    const reqHost = req.headers.host || null;
+
+    let preferredIp = requestedIp;
+    if (!preferredIp && reqHost) {
+      const rawHost = String(reqHost).split(':')[0].trim();
+      if (rawHost && rawHost !== 'localhost' && rawHost !== '127.0.0.1' && rawHost !== '::1') {
+        preferredIp = rawHost;
+      }
+    }
+
+    const list = getNetworkInterfacesList(preferredIp);
     const primaryIp = list.length > 0 ? list[0].address : 'localhost';
-    const lanUrl = `http://${primaryIp}:${PORT}`;
+    const baseUrl = `http://${primaryIp}:${PORT}`;
+    const lanUrl = baseUrl;
+    const fullRoomUrl = roomParam ? `${baseUrl}/?room=${roomParam}` : baseUrl;
+
     const allIps = list.map(item => ({
       name: item.name,
       ip: item.address,
+      typeLabel: item.typeLabel,
+      isWifi: item.isWifi,
       url: `http://${item.address}:${PORT}`
     }));
 
-    const qrCodeDataUrl = await QRCode.toDataURL(lanUrl, {
+    // Generate high-resolution QR code
+    const qrTargetUrl = fullRoomUrl;
+    const qrCodeDataUrl = await QRCode.toDataURL(qrTargetUrl, {
       color: {
         dark: '#050811',
         light: '#ffffff'
@@ -83,13 +165,18 @@ app.get('/api/network-info', async (req, res) => {
       width: 256
     });
 
+    const isPhysicalLan = primaryIp !== 'localhost' && primaryIp !== '127.0.0.1';
+
     res.json({
-      status: 'online',
+      status: isPhysicalLan ? 'online' : 'fallback',
       localIp: primaryIp,
       port: PORT,
       lanUrl,
+      fullRoomUrl,
+      room: roomParam,
       allIps,
-      qrCodeDataUrl
+      qrCodeDataUrl,
+      firewallCmd: `netsh advfirewall firewall add rule name="NeoArcade" dir=in action=allow protocol=TCP localport=${PORT}`
     });
   } catch (err) {
     console.error('Failed to generate network QR code:', err);
@@ -98,8 +185,11 @@ app.get('/api/network-info', async (req, res) => {
       localIp: 'localhost',
       port: PORT,
       lanUrl: `http://localhost:${PORT}`,
+      fullRoomUrl: `http://localhost:${PORT}`,
+      room: null,
       allIps: [],
-      qrCodeDataUrl: ''
+      qrCodeDataUrl: '',
+      firewallCmd: `netsh advfirewall firewall add rule name="NeoArcade" dir=in action=allow protocol=TCP localport=${PORT}`
     });
   }
 });
@@ -124,6 +214,8 @@ const socketToUser = new Map();
 const activeChallenges = new Map();
 // activeMatches: matchId -> matchState
 const activeMatches = new Map();
+// activeArcadeMatches: matchId -> arcadeMatchState
+const activeArcadeMatches = new Map();
 
 function broadcastLobby() {
   const playersList = Array.from(connectedUsers.values()).map(item => ({
@@ -135,7 +227,8 @@ function broadcastLobby() {
     draws: item.user.draws,
     matches_played: item.user.matches_played,
     rating: item.user.rating,
-    status: item.status
+    status: item.status,
+    room: item.room || 'DEFAULT'
   }));
 
   io.emit('lobby:update', playersList);
@@ -179,7 +272,7 @@ io.on('connection', (socket) => {
   console.log(`[ARENA] Socket connected: ${socket.id}`);
 
   // 1. User Registration / Reconnection
-  socket.on('user:register', ({ username, avatar, userId }) => {
+  socket.on('user:register', ({ username, avatar, userId, room }) => {
     let user = null;
     if (userId) {
       user = db.getUser(userId);
@@ -212,26 +305,48 @@ io.on('connection', (socket) => {
       connectedUsers.delete(oldUserId);
     }
 
+    const assignedRoom = room ? String(room).trim().toUpperCase() : 'DEFAULT';
     socketToUser.set(socket.id, user.id);
     connectedUsers.set(user.id, {
       user,
       socketId: socket.id,
+      room: assignedRoom,
       status: 'available'
     });
 
-    console.log(`[ARENA] User registered/active: ${user.username} (${user.id}) on socket ${socket.id}. Total online: ${connectedUsers.size}`);
+    console.log(`[ARENA] User registered/active: ${user.username} (${user.id}) in room [${assignedRoom}] on socket ${socket.id}. Total online: ${connectedUsers.size}`);
 
     const activeIp = getBestLocalIp();
+    const networkInterfaces = getNetworkInterfacesList();
     socket.emit('user:registered', {
       user,
       network: {
         localIp: activeIp,
         port: PORT,
-        lanUrl: `http://${activeIp}:${PORT}`
+        lanUrl: `http://${activeIp}:${PORT}`,
+        allIps: networkInterfaces.map(item => ({
+          name: item.name,
+          ip: item.address,
+          typeLabel: item.typeLabel,
+          isWifi: item.isWifi,
+          url: `http://${item.address}:${PORT}`
+        }))
       }
     });
 
     broadcastLobby();
+  });
+
+  // Switch or Join Room on Socket
+  socket.on('room:join', ({ room }) => {
+    const userId = socketToUser.get(socket.id);
+    if (!userId) return;
+    const session = connectedUsers.get(userId);
+    if (session) {
+      session.room = room ? String(room).trim().toUpperCase() : 'DEFAULT';
+      console.log(`[ARENA] User ${session.user.username} joined room [${session.room}]`);
+      broadcastLobby();
+    }
   });
 
   // Re-broadcast lobby on request
@@ -239,7 +354,7 @@ io.on('connection', (socket) => {
     broadcastLobby();
   });
 
-  // Quick Match: Automatically challenge the first available opponent
+  // Quick Match: Automatically challenge the first available opponent (prioritizing same room)
   socket.on('match:quick_match', () => {
     const senderId = socketToUser.get(socket.id);
     if (!senderId) return;
@@ -247,10 +362,21 @@ io.on('connection', (socket) => {
     if (!senderSession || senderSession.status !== 'available') return;
 
     let target = null;
+    // Prefer opponent in the same room
     for (const [uid, session] of connectedUsers.entries()) {
-      if (uid !== senderId && session.status === 'available') {
+      if (uid !== senderId && session.status === 'available' && session.room === senderSession.room) {
         target = session;
         break;
+      }
+    }
+
+    // Fallback to any available opponent
+    if (!target) {
+      for (const [uid, session] of connectedUsers.entries()) {
+        if (uid !== senderId && session.status === 'available') {
+          target = session;
+          break;
+        }
       }
     }
 
@@ -627,6 +753,31 @@ io.on('connection', (socket) => {
     });
   });
 
+  // Client Ping Latency Probe
+  socket.on('game:ping', (timestamp, callback) => {
+    if (typeof callback === 'function') {
+      callback({ clientTime: timestamp, serverTime: Date.now() });
+    }
+  });
+
+  // Tactical Cyber Taunt / Quick Chat
+  socket.on('game:send_taunt', ({ matchId, tauntText }) => {
+    const senderId = socketToUser.get(socket.id);
+    if (!senderId) return;
+    const session = connectedUsers.get(senderId);
+    if (!session) return;
+    const match = activeMatches.get(matchId);
+    if (match) {
+      const sanitizedTaunt = String(tauntText || '').slice(0, 48);
+      io.to(match.roomName).emit('game:taunt_received', {
+        senderId,
+        senderName: session.user.username,
+        taunt: sanitizedTaunt,
+        timestamp: Date.now()
+      });
+    }
+  });
+
   // Conclude tournament helper
   function concludeTournament(match) {
     if (!match || match.concluded || match.status === 'match_over') return;
@@ -795,6 +946,122 @@ io.on('connection', (socket) => {
     broadcastLobby();
   });
 
+  // MULTI-GAME ARCADE WI-FI SYNCHRONIZATION
+  socket.on('arcade:start_game', ({ gameType, room, config }) => {
+    const senderUserId = socketToUser.get(socket.id);
+    const session = senderUserId ? connectedUsers.get(senderUserId) : null;
+    const assignedRoom = room || (session ? session.room : 'DEFAULT');
+
+    // Direct 2P Wi-Fi launch for Neo-Tic Tac Toe
+    if (gameType === 'tictactoe' && config && Array.isArray(config.seats) && config.seats.length >= 2) {
+      const targetUserId = config.seats[1].userId;
+      const p1Session = senderUserId ? connectedUsers.get(senderUserId) : null;
+      const p2Session = targetUserId ? connectedUsers.get(targetUserId) : null;
+
+      if (p1Session && p2Session) {
+        const tttMatchId = generateMatchId();
+        const roomName = `room_${tttMatchId}`;
+        p1Session.status = 'in_battle';
+        p2Session.status = 'in_battle';
+        broadcastLobby();
+
+        const p1Socket = io.sockets.sockets.get(p1Session.socketId);
+        const p2Socket = io.sockets.sockets.get(p2Session.socketId);
+        if (p1Socket) p1Socket.join(roomName);
+        if (p2Socket) p2Socket.join(roomName);
+
+        const matchState = {
+          id: tttMatchId,
+          roomName,
+          p1: { id: p1Session.user.id, username: p1Session.user.username, avatar: p1Session.user.avatar, symbol: 'X' },
+          p2: { id: p2Session.user.id, username: p2Session.user.username, avatar: p2Session.user.avatar, symbol: 'O' },
+          hostId: p1Session.user.id,
+          currentRound: 1,
+          roundName: 'ROUND 1',
+          scores: { [p1Session.user.id]: 0, [p2Session.user.id]: 0 },
+          clashesCount: 0,
+          roundsPlayed: 0,
+          board: Array(9).fill(null),
+          currentTurn: p1Session.user.id,
+          firstTurnOfRound: p1Session.user.id,
+          status: 'connected',
+          rematchVotes: {}
+        };
+        activeMatches.set(tttMatchId, matchState);
+
+        io.to(roomName).emit('match:connected', {
+          matchId: tttMatchId,
+          message: 'CONNECTION SUCCESSFUL — CHOOSE YOUR SYMBOL AND LOCK IN!',
+          p1: matchState.p1,
+          p2: matchState.p2,
+          hostId: matchState.hostId
+        });
+        return;
+      }
+    }
+
+    const matchId = 'arc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+    const arcadeMatch = {
+      matchId,
+      room: assignedRoom,
+      gameType,
+      config,
+      hostUserId: senderUserId,
+      createdAt: Date.now()
+    };
+    activeArcadeMatches.set(matchId, arcadeMatch);
+
+    if (config && Array.isArray(config.seats)) {
+      config.seats.forEach(s => {
+        if (s.userId && connectedUsers.has(s.userId)) {
+          connectedUsers.get(s.userId).status = 'in_battle';
+        }
+      });
+    }
+
+    console.log(`[ARCADE] Wi-Fi Match Started: ${gameType} in room [${assignedRoom}] by user ${senderUserId}`);
+
+    io.emit('arcade:game_started', {
+      matchId,
+      gameType,
+      room: assignedRoom,
+      config,
+      hostUserId: senderUserId
+    });
+    broadcastLobby();
+  });
+
+  socket.on('arcade:game_action', ({ matchId, gameType, action, payload }) => {
+    const senderUserId = socketToUser.get(socket.id);
+    io.emit('arcade:game_action_received', {
+      matchId,
+      gameType,
+      action,
+      payload,
+      senderSocketId: socket.id,
+      senderUserId
+    });
+  });
+
+  socket.on('arcade:exit_game', ({ matchId }) => {
+    if (matchId && activeArcadeMatches.has(matchId)) {
+      const match = activeArcadeMatches.get(matchId);
+      if (match.config && Array.isArray(match.config.seats)) {
+        match.config.seats.forEach(s => {
+          if (s.userId && connectedUsers.has(s.userId)) {
+            connectedUsers.get(s.userId).status = 'available';
+          }
+        });
+      }
+      activeArcadeMatches.delete(matchId);
+    }
+    const senderUserId = socketToUser.get(socket.id);
+    if (senderUserId && connectedUsers.has(senderUserId)) {
+      connectedUsers.get(senderUserId).status = 'available';
+    }
+    broadcastLobby();
+  });
+
   // Disconnect Handler
   socket.on('disconnect', () => {
     const userId = socketToUser.get(socket.id);
@@ -834,6 +1101,17 @@ io.on('connection', (socket) => {
         }
       }
 
+      // Handle ongoing arcade party matches
+      for (const [aId, aMatch] of activeArcadeMatches.entries()) {
+        const inSeats = aMatch.config && Array.isArray(aMatch.config.seats) && aMatch.config.seats.some(s => s.userId === userId);
+        if (aMatch.hostUserId === userId || inSeats) {
+          const remainingHumans = (aMatch.config?.seats || []).filter(s => s.userId && s.userId !== userId && connectedUsers.has(s.userId));
+          if (remainingHumans.length === 0) {
+            activeArcadeMatches.delete(aId);
+          }
+        }
+      }
+
       connectedUsers.delete(userId);
       broadcastLobby();
     }
@@ -844,7 +1122,7 @@ if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => {
     const activeIp = getBestLocalIp();
     console.log(`====================================================`);
-    console.log(`⚡ NEO-TIC ARENA RUNNING AT:`);
+    console.log(`🎮 NEO-ARCADE 4-IN-1 RUNNING AT:`);
     console.log(`   Local Machine:  http://localhost:${PORT}`);
     console.log(`   Same Wi-Fi LAN: http://${activeIp}:${PORT}`);
     console.log(`====================================================`);
